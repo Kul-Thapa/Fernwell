@@ -10,7 +10,7 @@ fernwell/
 
 ## Deploy to Vercel
 
-Deploy the Express API (`backend/`) and React frontend (`frontend/`) as two Vercel projects from this repository. See [docs/VERCEL-SETUP.md](docs/VERCEL-SETUP.md) for step-by-step instructions.
+Deploy the Express API and React frontend together as a single Vercel project. See [docs/VERCEL-SETUP.md](docs/VERCEL-SETUP.md) for step-by-step instructions.
 
 ## Deploy to EC2 with GitHub Actions
 

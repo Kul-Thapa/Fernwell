@@ -15,15 +15,32 @@ let app = express()
 const normalizeOrigin = (url) => url.trim().replace(/\/+$/, "")
 const allowedOrigins = clientUrl.split(",").map(normalizeOrigin).filter(Boolean)
 
-app.use(cors({
-    origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(normalizeOrigin(origin))) {
-            return callback(null, true)
+app.use(cors((req, callback) => {
+    const origin = req.headers.origin
+    const reqHost = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim()
+    let isSameOrigin = false
+    if (origin && reqHost) {
+        try {
+            isSameOrigin = new URL(origin).host === reqHost
+        } catch {
+            isSameOrigin = false
         }
-        return callback(Object.assign(new Error("Not allowed by CORS."), { status: 403 }))
-    },
-})) //only the frontend is allowed to call the api from a browser
+    }
+
+    if (!origin || isSameOrigin || allowedOrigins.includes("*") || allowedOrigins.includes(normalizeOrigin(origin))) {
+        return callback(null, { origin: true })
+    }
+    return callback(Object.assign(new Error("Not allowed by CORS."), { status: 403 }))
+})) //only the frontend (or same-origin requests) is allowed to call the api from a browser
 app.use(json()) //this step makes the backend capable of understanding json language
+
+// Strip /api prefix when mounted in a single-project Vercel deployment or behind a /api proxy
+app.use((req, res, next) => {
+    if (req.url === "/api" || req.url.startsWith("/api/") || req.url.startsWith("/api?")) {
+        req.url = req.url.slice(4) || "/"
+    }
+    next()
+})
 
 app.get("/", (req, res) => {
     res.json({ success: true, message: "Fernwell api is running" })

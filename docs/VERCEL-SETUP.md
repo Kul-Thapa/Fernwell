@@ -1,9 +1,11 @@
-# Deploying Fernwell to Vercel
+# Deploying Fernwell to Vercel (Single Project)
 
-Fernwell is split into two folders (`backend` and `frontend`), so deploying to Vercel creates **two Vercel projects** from the same Git repository:
+Both the React + Vite frontend and the Express API deploy together as **one Vercel project** from the repository root (`/`):
 
-1. **Backend project** (`Root Directory: backend`) — Express API running as a Vercel Serverless Function.
-2. **Frontend project** (`Root Directory: frontend`) — React + Vite static SPA.
+- `/` and all client-side routes serve the built frontend (`frontend/dist`)
+- `/api` and `/api/*` route to the Express serverless function (`api/index.js` -> `backend/index.js`)
+
+Because both live on the same domain, requests are same-origin and require no cross-origin setup.
 
 ---
 
@@ -36,74 +38,36 @@ npm run seed
 
 ---
 
-## 3. Deploy the Backend to Vercel
+## 3. Deploy to Vercel
 
 1. Push your changes to GitHub.
 2. In the [Vercel Dashboard](https://vercel.com/new), click **Add New -> Project** and import your `Fernwell` repository.
-3. Configure the project:
-   - **Project Name**: `fernwell-api` (or any name you prefer)
-   - **Framework Preset**: `Other`
-   - **Root Directory**: click **Edit** and select `backend`
+3. Keep the defaults at the repository root:
+   - **Root Directory**: `.` (leave as root)
+   - **Build / Output / Install settings**: automatically read from `vercel.json`
 4. Open **Environment Variables** and add:
    | Name | Value |
    | --- | --- |
    | `DB_URL` | Your MongoDB Atlas connection string (with `/fernwell`) |
    | `JWT_SECRET` | A long random string |
-   | `CLIENT_URL` | `http://localhost:5173` (you will update this with your frontend Vercel URL after Step 4) |
 5. Click **Deploy**.
-6. Copy the deployed backend URL (e.g. `https://fernwell-api.vercel.app`) and verify it opens `{"success":true,"message":"Fernwell api is running"}`.
 
 ---
 
-## 4. Deploy the Frontend to Vercel
+## 4. Verify
 
-1. In the Vercel Dashboard, click **Add New -> Project** and import the same `Fernwell` repository again.
-2. Configure the project:
-   - **Project Name**: `fernwell`
-   - **Framework Preset**: `Vite` (usually auto-detected once Root Directory is set)
-   - **Root Directory**: click **Edit** and select `frontend`
-3. Open **Environment Variables** and add:
-   | Name | Value |
-   | --- | --- |
-   | `VITE_API_URL` | Your backend URL from Step 3 (e.g. `https://fernwell-api.vercel.app`) |
-4. Click **Deploy**.
-5. Copy your deployed frontend URL (e.g. `https://fernwell.vercel.app`).
-
----
-
-## 5. Update `CLIENT_URL` on the Backend (CORS)
-
-1. Go to your **backend** Vercel project -> **Settings -> Environment Variables**.
-2. Edit `CLIENT_URL` and set it to your frontend URL (or comma-separated URLs if you also want local dev or custom domains):
-   ```text
-   https://fernwell.vercel.app
-   ```
-3. Go to **Deployments**, open the `...` menu on the latest deployment, and click **Redeploy** so the updated `CLIENT_URL` takes effect.
-
----
-
-## 6. Verify
-
-1. Open your frontend URL (`https://fernwell.vercel.app`).
-2. Browse plants, test refreshing a nested route like `/plant` (handled by `frontend/vercel.json`), register or log in as admin, and place a test order.
+1. Open your deployed URL (e.g. `https://fernwell.vercel.app`) — the storefront should load.
+2. Open `https://fernwell.vercel.app/api` — you should see `{"success":true,"message":"Fernwell api is running"}`.
+3. Browse `/plant`, refresh the page directly on `/plant`, log in as admin, and place a test order.
 
 ---
 
 ## Alternative: Deploy via Vercel CLI
 
-If you prefer deploying from your terminal:
-
 ```bash
 npm i -g vercel
 vercel login
-
-# 1. Backend
-cd backend
-vercel --prod
-
-# 2. Frontend
-cd ../frontend
 vercel --prod
 ```
 
-Make sure to add the same environment variables (`DB_URL`, `JWT_SECRET`, `CLIENT_URL` for `backend`; `VITE_API_URL` for `frontend`) via `vercel env add` or the Vercel Dashboard, then redeploy.
+Add `DB_URL` and `JWT_SECRET` in the Vercel Dashboard (or via `vercel env add`) and redeploy (`vercel --prod`).

@@ -1,6 +1,7 @@
 import axios from "axios"
 
-const rawApiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000"
+const fallbackApiUrl = import.meta.env.PROD ? "/api" : "http://localhost:8000"
+const rawApiUrl = import.meta.env.VITE_API_URL || fallbackApiUrl
 
 // one axios instance so the url and the login token are set in a single place
 const api = axios.create({
