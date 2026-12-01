@@ -1,8 +1,10 @@
 import axios from "axios"
 
+const rawApiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000"
+
 // one axios instance so the url and the login token are set in a single place
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+  baseURL: rawApiUrl.replace(/\/+$/, ""),
 })
 
 api.interceptors.request.use((config) => {

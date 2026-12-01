@@ -12,16 +12,32 @@ import orderRoute from "./src/routes/orderRoute.js"
 
 let app = express()
 
-app.use(cors({ origin: clientUrl })) //only the frontend is allowed to call the api from a browser
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, "")
+const allowedOrigins = clientUrl.split(",").map(normalizeOrigin).filter(Boolean)
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(normalizeOrigin(origin))) {
+            return callback(null, true)
+        }
+        return callback(Object.assign(new Error("Not allowed by CORS."), { status: 403 }))
+    },
+})) //only the frontend is allowed to call the api from a browser
 app.use(json()) //this step makes the backend capable of understanding json language
 
 app.get("/", (req, res) => {
     res.json({ success: true, message: "Fernwell api is running" })
 })
-app.use("/auth", authRoute)
-app.use("/plant", plantRoute)
-app.use("/user", userRoute)
-app.use("/order", orderRoute)
+
+const ensureDb = async (req, res, next) => {
+    await connectToDb()
+    next()
+}
+
+app.use("/auth", ensureDb, authRoute)
+app.use("/plant", ensureDb, plantRoute)
+app.use("/user", ensureDb, userRoute)
+app.use("/order", ensureDb, orderRoute)
 
 // unknown url
 app.use((req, res) => {
@@ -51,7 +67,11 @@ app.use((error, req, res, next) => {
     res.status(status).json({ success: false, message: message })
 })
 
-await connectToDb()
-app.listen(port, () => {
-    console.log(`Fernwell api is listening at port ${port}`)
-})
+if (!process.env.VERCEL) {
+    await connectToDb()
+    app.listen(port, () => {
+        console.log(`Fernwell api is listening at port ${port}`)
+    })
+}
+
+export default app

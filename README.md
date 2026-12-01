@@ -8,6 +8,10 @@ fernwell/
   frontend/   React website -> http://localhost:5173
 ```
 
+## Deploy to Vercel
+
+Deploy the Express API (`backend/`) and React frontend (`frontend/`) as two Vercel projects from this repository. See [docs/VERCEL-SETUP.md](docs/VERCEL-SETUP.md) for step-by-step instructions.
+
 ## Deploy to EC2 with GitHub Actions
 
 A second workflow deploys the whole MERN app (React + Express) to one EC2 instance. Create the instance once using [`deploy/setup-server.sh`](deploy/setup-server.sh), add the `EC2_SSH_KEY` GitHub Secret, set the IP in `.github/workflows/deploy.yml`, then push to `main` or run **Deploy to EC2** manually. See [docs/EC2-SETUP.md](docs/EC2-SETUP.md). No CloudFormation or AWS credentials are needed. The existing CI checks and local development are unchanged.
