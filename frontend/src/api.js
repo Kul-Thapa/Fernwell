@@ -14,6 +14,20 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-export const errMsg = (error) => error.response?.data?.message || "Something went wrong. Please try again."
+api.interceptors.response.use(
+  (res) => {
+    if (typeof res.data === "string" && res.data.trimStart().startsWith("<")) {
+      return Promise.reject(new Error("API returned HTML instead of JSON. Check Vercel Root Directory (.) and /api deployment."))
+    }
+    return res
+  },
+  (error) => Promise.reject(error)
+)
+
+export const errMsg = (error) =>
+  error.response?.data?.message ||
+  (error.response?.status ? `Server error (${error.response.status}). Please try again.` : null) ||
+  error.message ||
+  "Something went wrong. Please try again."
 
 export default api
